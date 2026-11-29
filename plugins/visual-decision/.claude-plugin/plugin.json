@@ -13,8 +13,5 @@
     "decisions",
     "web-ui",
     "i18n"
-  ],
-  "network": {
-    "hosts": []
-  }
+  ]
 }
