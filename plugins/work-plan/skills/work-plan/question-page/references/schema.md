@@ -14,7 +14,10 @@ Answers in progress are kept in the browser together with a hash of the question
 
 Every question page reads from top to bottom in three layers. Write each layer for the person who stops there.
 
-1. **In plain words** (`plain`, and each option's `gist`): what this is, in two or three sentences a 14-year-old understands. No code names, no jargon. If a word is unavoidable, explain it in `terms`.
+1. **In plain words** (`plain`, and each option's `gist`): three to seven sentences a 14-year-old understands, written for someone who knows nothing about the project or the work so far. No code names, no jargon. Write `plain` in this order: the background (what is being made, what it is for, where the work stands), what each thing the decision is about is (in the sentence, not only behind a **?**), the snag (why a choice is needed, with one concrete case), then what to decide. A line break (`\n`) starts a new paragraph. Do not open with a list of the parts you built, and do not keep the reason for the choice for the recommendation. `terms` are for side words, not for the thing being decided.
+
+   - Hard to follow: "Material cards come in five kinds: hook, topic, script, outro and thumbnail. 'Who it is for' can go on both the hook card and the topic card. Decide whether to write it on one card or on every card."
+   - Clear: "We are building a place to keep ideas taken from other people's posts, so that you can later mix them into a post of your own. Each idea is kept on a material card, and a card holds one part of a post: the opening line that grabs attention (the hook card), the topic, the script, the ending, or the cover picture.\nSome things fit more than one card. 'Who it is for' could go on the hook card and on the topic card, and if the two say different things, the mix does not know which to follow. Should such things go on one card only, or on every card they fit?"
 2. **What you need to choose**: the pictures, the rows that differ, what each option gives up (`give`), "choose this when" (`when`), the recommendation with its condition (`recNote`).
 3. **More detail**: background (`more`) and each card's folded details: an honest drawback (`flaw`), what happens (`after`), a lens line, an example, evidence, what to know first, a common confusion.
 
@@ -28,7 +31,7 @@ The page gives each colour one meaning: green and red only for good and bad (red
 
 The page is read by someone who has not seen the project, so every string is written for a stranger: no labels from your own notes, no coined phrases, one idea per sentence. SKILL.md has the rules and the "read it cold" step. `--check` enforces what a program can:
 
-- every decision has `plain`, in at most four sentences;
+- every decision has `plain`, in at most seven sentences;
 - an abbreviation (`DM`, `API`) or a name from code (`session_relay`, `pendingFile`, `notes.md`), in any field or in the words of an `html` picture, has a line in `terms` (top level or on the question). `AI`, `UI`, `OK`, `URL`, `ID`, `PDF`, `CSV`, `FAQ` need none;
 - a sentence in a prose field (`plain`, `gist`, `means`, `give`, `flaw`, `when`, `cap`, `why`, `q`…) is at most 90 characters in Korean, 170 in English;
 - more than five `terms`, a term not used on its question, and a meaning that only repeats the word are refused.
@@ -46,7 +49,7 @@ The built-in labels of the page use the same **?** for a few words that need it 
 | `q` | yes | The question in one line |
 | `short` | | A short name for the left-hand list |
 | `tag` | | A label for the kind of decision (screen design, copy, structure, approval…) |
-| `plain` | | Two or three plain sentences on what this decision is (layer 1). Always write it |
+| `plain` | | Three to seven plain sentences (layer 1) for someone who knows nothing: the background, what the things being decided are, the snag with one concrete case, what to decide. `\n` starts a paragraph. Always write it |
 | `ctx` | | One sentence on why it is being asked now |
 | `more` | | Longer background, folded away |
 | `facts` | | Chips for the current state. `[["Commits","25"],["Tests","835 pass"]]` |

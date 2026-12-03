@@ -420,7 +420,8 @@ test("words: an abbreviation or a name from code needs a line in terms, in any f
 test("words: a long sentence is split, plain stays short, and terms are few, used and explained", () => {
   const long = "This is a very long sentence that keeps going and going with one more clause and then another and another until nobody can hold it all in their head at once, which is the problem.";
   assert.match(wording(P({ plain: long }))[0], /a sentence of \d+ characters/);
-  assert.match(wording(P({ plain: "One. Two. Three. Four. Five." }))[0], /5 sentences/);
+  assert.match(wording(P({ plain: "One. Two. Three. Four. Five. Six. Seven. Eight." }))[0], /8 sentences/);
+  assert.deepEqual(wording(P({ plain: "One. Two. Three.\nFour. Five. Six. Seven." })), [], "seven sentences of background are fine");
   assert.match(wording(P({ terms: [["Moon", "A thing in the sky at night"]] }))[0], /"Moon" is not used/);
   assert.match(wording(P({ q: "Which cat?", terms: [["cat", "cat"]] }))[0], /explain it in other words/);
   const six = ["a1", "b2", "c3", "d4", "e5", "f6"].map((w) => [w, `${w} means something else entirely`]);

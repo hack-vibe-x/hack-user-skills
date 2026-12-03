@@ -68,7 +68,7 @@ export function wording(q) {
   for (const d of q.decisions || []) {
     const at = `[${d?.id ?? "no id"}]`;
     if (!d || typeof d !== "object") continue;
-    if (!String(d.plain ?? "").trim()) p.push(`${at} plain is missing: write two or three plain sentences on what this decision is, for someone who has not seen this project`);
+    if (!String(d.plain ?? "").trim()) p.push(`${at} plain is missing: for someone who knows nothing about this project, say what is being made and what for, what the things being decided are, why a choice is needed (one concrete case), and what to decide`);
     const texts = textsOf({ ...d, terms: undefined });
     const terms = termWords(d, q);
     const own = Array.isArray(d.terms) ? d.terms : [];
@@ -93,7 +93,7 @@ export function wording(q) {
     }
     for (const [w, where] of flagged) p.push(`${at} "${w}" (${where}) is written like code or an abbreviation. Say it in everyday words, or add it to terms with a meaning`);
     const plainSentences = sentences(d.plain ?? "").length;
-    if (plainSentences > 4) p.push(`${at} plain has ${plainSentences} sentences: keep it to two or three`);
+    if (plainSentences > 7) p.push(`${at} plain has ${plainSentences} sentences: keep it to seven at most (background, what the things are, the snag, what to decide)`);
   }
   return p;
 }

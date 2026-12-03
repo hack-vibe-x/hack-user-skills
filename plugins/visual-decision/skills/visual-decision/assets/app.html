@@ -848,7 +848,7 @@ const panelsOf=d=>d.panels?`<div class="panels">${d.panels.map(p=>`<div class="p
 function head(d){
   return `<div class="kicker">${d.tag?`<span class="tag">${esc(d.tag)}</span>`:''}${hard(d)?`<span class="tag hard">${T('head.noDelegate')}</span>`:''}${undoBadge(d.undo)}<span>${cur+1} / ${D.length}</span></div>
   <h2 id="qh" tabindex="-1">${esc(d.q)}</h2>
-  ${d.plain||d.ctx||d.facts||d.terms?`<div class="plain">${d.plain||d.ctx?`<span class="lk">${esc(T('layer.1'))}</span><p>${esc(d.plain||d.ctx)}</p>`:''}${d.plain&&d.ctx?`<p class="now">${esc(d.ctx)}</p>`:''}
+  ${d.plain||d.ctx||d.facts||d.terms?`<div class="plain">${d.plain||d.ctx?`<span class="lk">${esc(T('layer.1'))}</span>${String(d.plain||d.ctx).split(/\n+/).filter(x=>x.trim()).map(x=>`<p>${esc(x)}</p>`).join('')}`:''}${d.plain&&d.ctx?`<p class="now">${esc(d.ctx)}</p>`:''}
     ${d.facts?`<div class="facts">${d.facts.map(f=>`<span>${esc(f[0])} <b>${esc(f[1])}</b></span>`).join('')}</div>`:''}
     ${d.terms?`<div class="terms">${d.terms.map(t=>`<span class="term"><b>${esc(t[0])}</b><span>${esc(t[1])}</span></span>`).join('')}</div>`:''}</div>`:''}
   ${d.more?`<details class="more"><summary>${esc(T('layer.3'))} · ${T('head.more')}</summary><p>${esc(d.more)}</p></details>`:''}`;
