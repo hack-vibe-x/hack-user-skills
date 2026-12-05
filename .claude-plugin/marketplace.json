@@ -30,6 +30,12 @@
       "source": "./plugins/work-plan",
       "description": "Turns a task you were handed, and the material that came with it, into a work plan: what the work is for, how it breaks down, and a path to the end with a prompt and a done check for each step. It asks you every question the material cannot answer, in a web page, and checks every line against the material.",
       "category": "productivity"
+    },
+    {
+      "name": "hack-user-skills-exp-lens",
+      "source": "./plugins/exp-lens",
+      "description": "Turns a vague feeling about something outside your field (a screenshot or text that feels off) into causes you can see and what experts call it, writes it down as a criterion your project keeps, and checks every similar place against it.",
+      "category": "learning"
     }
   ]
 }

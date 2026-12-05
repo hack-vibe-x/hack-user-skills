@@ -1,0 +1,19 @@
+{
+  "name": "hack-user-skills-exp-lens",
+  "description": "Turns a vague feeling about something outside your field (a screenshot or text that feels off) into causes you can see and what experts call it, writes it down as a criterion your project keeps, and checks every similar place against it.",
+  "version": "0.1.0",
+  "author": {
+    "name": "hack-vibe-x"
+  },
+  "homepage": "https://github.com/hack-vibe-x/hack-user-skills/tree/main/plugins/exp-lens",
+  "license": "Apache-2.0",
+  "keywords": [
+    "expert-terms",
+    "criteria",
+    "review",
+    "audit",
+    "glossary",
+    "ux",
+    "writing"
+  ]
+}

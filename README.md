@@ -19,6 +19,7 @@ Run `/plugin` to browse the list. To get new plugins and versions later: `/plugi
 | [hack-user-skills-criteria-gap](plugins/criteria-gap/) | When you move on from Claude's answer without having read or understood it, asks one question that makes you fill the gap |
 | [hack-user-skills-session-coach](plugins/session-coach/) | A daily diary written from yesterday's AI sessions, and a playbook of know-how pulled from sessions you pick |
 | [hack-user-skills-work-plan](plugins/work-plan/) | Turns a task you were handed and its material into a work plan: the structure of the work, and a path to the end with a prompt and a done check for each step. Asks what the material cannot answer, and checks every line against the material |
+| [hack-user-skills-exp-lens](plugins/exp-lens/) | Turns a vague feeling about something outside your field (a screenshot or text that feels off) into what experts call it, writes it down as a criterion, and checks every similar place against it |
 
 Each plugin's README covers its use and what it creates on your computer.
 
@@ -30,6 +31,7 @@ A plugin installs only its own folder, so a plugin that uses another one's files
 | Plugin (version) | Copy inside it | Copy of | Version of the copy | Version of the source |
 |---|---|---|---|---|
 | hack-user-skills-work-plan 0.4.2 | `skills/work-plan/question-page/` | hack-user-skills-visual-decision | 0.12.0 | 0.12.0 |
+| hack-user-skills-exp-lens 0.1.0 | `skills/exp-lens/question-page/` | hack-user-skills-visual-decision | 0.12.0 | 0.12.0 |
 <!-- /bundles:en -->
 
 ## What is in it
@@ -75,6 +77,7 @@ hack-vibe-x가 만든 Claude Code 스킬과 훅입니다. 모든 플러그인이
 | [hack-user-skills-criteria-gap](plugins/criteria-gap/) | Claude의 답을 제대로 읽거나 이해하지 않고 넘어갈 때, 그 공백을 직접 메우게 하는 질문 하나를 띄웁니다 |
 | [hack-user-skills-session-coach](plugins/session-coach/) | 전날의 AI 세션으로 쓰는 일기와, 고른 세션에서 뽑는 업무 노하우 |
 | [hack-user-skills-work-plan](plugins/work-plan/) | 받은 업무와 자료로 업무 기획서를 만듭니다. 일의 구조와 끝까지 가는 경로를 적고, 단계마다 프롬프트와 완료 조건을 붙입니다. 자료로 답할 수 없는 것은 묻고, 모든 문장을 자료와 맞춰 봅니다 |
+| [hack-user-skills-exp-lens](plugins/exp-lens/) | 전문 분야가 아닌 것에서 느낀 막연한 불편함(캡처나 글)을 전문가가 부르는 말로 바꾸고, 기준으로 적어서 나머지도 그 기준으로 검수합니다 |
 
 쓰는 법과 컴퓨터에 만드는 것은 플러그인마다 README에 있습니다.
 
@@ -86,6 +89,7 @@ hack-vibe-x가 만든 Claude Code 스킬과 훅입니다. 모든 플러그인이
 | 플러그인 (버전) | 안에 든 복사본 | 원본 플러그인 | 복사본 버전 | 원본 버전 |
 |---|---|---|---|---|
 | hack-user-skills-work-plan 0.4.2 | `skills/work-plan/question-page/` | hack-user-skills-visual-decision | 0.12.0 | 0.12.0 |
+| hack-user-skills-exp-lens 0.1.0 | `skills/exp-lens/question-page/` | hack-user-skills-visual-decision | 0.12.0 | 0.12.0 |
 <!-- /bundles:ko -->
 
 ## 들어 있는 것

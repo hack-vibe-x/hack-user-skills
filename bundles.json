@@ -4,8 +4,18 @@
     {
       "from": "plugins/visual-decision/skills/visual-decision",
       "into": "plugins/work-plan/skills/work-plan/question-page",
-      "rename": { "SKILL.md": "visual-decision.md" },
+      "rename": {
+        "SKILL.md": "visual-decision.md"
+      },
       "why": "work-plan asks its questions on the visual-decision page. A copy instead of a dependency, so work-plan runs alone and visual-decision can be turned off without it."
+    },
+    {
+      "from": "plugins/visual-decision/skills/visual-decision",
+      "into": "plugins/exp-lens/skills/exp-lens/question-page",
+      "rename": {
+        "SKILL.md": "visual-decision.md"
+      },
+      "why": "exp-lens asks what a vague feeling is about on the visual-decision page, pointing at the spot in the screenshot. A copy instead of a dependency, so exp-lens runs alone and visual-decision can be turned off without it."
     }
   ]
 }
