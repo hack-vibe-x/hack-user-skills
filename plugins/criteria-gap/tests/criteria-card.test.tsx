@@ -243,7 +243,7 @@ test('a short exchange, a turn without an answer and a turn without a prompt are
   const eng = engine(on, { verdicts: [SKIPPED] })
   await start($)
   await turn($, clock, 1, 'thanks', SHORT_ANSWER)
-  await $.prompt.submit({ text: 'plan the page' })
+  await ($ as any).prompt.submit({ text: 'plan the page' })
   await $.turn.complete(turnEnd(2, ANSWER, 'aborted'))
   await clock.advance(10)
   await $.turn.complete(turnEnd(3, ANSWER))
