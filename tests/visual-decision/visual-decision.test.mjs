@@ -1,4 +1,4 @@
-// Run: node --test plugins/visual-decision/tests/visual-decision.test.mjs
+// Run: node --test tests/visual-decision/*.test.mjs
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -6,15 +6,16 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { pickLang } from "../skills/visual-decision/scripts/i18n.mjs";
-import { answersFor, cleanState } from "../skills/visual-decision/scripts/answers.mjs";
-import { check, unanswered } from "../skills/visual-decision/scripts/validate.mjs";
-import { readout, readoutMap, wording } from "../skills/visual-decision/scripts/words.mjs";
-import { buildRecord, projectDir, writeRecord } from "../skills/visual-decision/scripts/record.mjs";
+import { pickLang } from "../../plugins/visual-decision/skills/visual-decision/scripts/i18n.mjs";
+import { answersFor, cleanState } from "../../plugins/visual-decision/skills/visual-decision/scripts/answers.mjs";
+import { check, unanswered } from "../../plugins/visual-decision/skills/visual-decision/scripts/validate.mjs";
+import { readout, readoutMap, wording } from "../../plugins/visual-decision/skills/visual-decision/scripts/words.mjs";
+import { buildRecord, projectDir, writeRecord } from "../../plugins/visual-decision/skills/visual-decision/scripts/record.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const SERVE = join(here, "..", "skills", "visual-decision", "scripts", "serve.mjs");
-const ASK_HOOK = join(here, "..", "hooks", "ask-hook.mjs");
+const PLUGIN = join(here, "..", "..", "plugins", "visual-decision");
+const SERVE = join(PLUGIN, "skills", "visual-decision", "scripts", "serve.mjs");
+const ASK_HOOK = join(PLUGIN, "hooks", "ask-hook.mjs");
 const tmp = () => mkdtempSync(join(tmpdir(), "hus-visual-decision-test-"));
 
 const Q = {
@@ -30,7 +31,7 @@ const Q = {
 const FULL = { a: { choice: "x" }, b: { choices: ["i2"] }, c: { choices: { r1: "k1" } }, d: { choice: 5 } };
 
 test("both samples pass the check", () => {
-  for (const f of ["decisions.json", "decisions.ko.json"]) assert.deepEqual(check(JSON.parse(readFileSync(join(here, "..", "samples", f), "utf8"))), [], f);
+  for (const f of ["decisions.json", "decisions.ko.json"]) assert.deepEqual(check(JSON.parse(readFileSync(join(PLUGIN, "samples", f), "utf8"))), [], f);
 });
 
 test("check reports what breaks the page", () => {
@@ -127,7 +128,7 @@ test("record: every answer shape, in the question file's language, kept at the g
   const unit = (u) => buildRecord({ ...Q, decisions: [{ ...Q.decisions[3], unit: u }] }, FULL);
   assert.ok(unit(" per day").includes("- **Answer:** 5 per day"));
   assert.ok(unit("x").includes("- **Answer:** 5x"));
-  const ko = JSON.parse(readFileSync(join(here, "..", "skills", "visual-decision", "locales", "ko.json"), "utf8"));
+  const ko = JSON.parse(readFileSync(join(PLUGIN, "skills", "visual-decision", "locales", "ko.json"), "utf8"));
   assert.ok(buildRecord({ ...Q, lang: "ko" }, FULL).includes(`- **${ko["rec.answer"]}:** \\<Button\\> (${ko["pick.rec"]})`));
   const top = tmp();
   mkdirSync(join(top, ".git"));
@@ -198,7 +199,7 @@ test("record: what it does, the AI's view, what decided it, how to undo, check a
 
 const runHook = (file, input) =>
   new Promise((res) => {
-    const c = spawn(process.execPath, [join(here, "..", "hooks", file)], { env: { ...process.env, CLAUDE_PROJECT_DIR: "" } });
+    const c = spawn(process.execPath, [join(PLUGIN, "hooks", file)], { env: { ...process.env, CLAUDE_PROJECT_DIR: "" } });
     let s = "";
     c.stdout.on("data", (b) => (s += b));
     c.on("exit", (code) => res({ code, out: s }));
@@ -458,4 +459,15 @@ test("--text prints the readout and exits; --check refuses a question file with 
   chk.stderr.on("data", (b) => (err += b));
   assert.equal(await exited(chk), 2);
   assert.match(err, /"API" \(q\)/);
+});
+
+test("hooks.json: every hook runs node on one literal ${CLAUDE_PLUGIN_ROOT}/hooks file, the form the directory's validator can follow", () => {
+  const hooks = JSON.parse(readFileSync(join(PLUGIN, "hooks", "hooks.json"), "utf8")).hooks;
+  const all = Object.values(hooks).flat().flatMap((e) => e.hooks);
+  assert.equal(all.length, 2);
+  for (const h of all) {
+    assert.deepEqual([h.type, h.command, h.args.length], ["command", "node", 1]);
+    assert.match(h.args[0], /^\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/[\w.-]+\.mjs$/);
+    assert.ok(readdirSync(join(PLUGIN, "hooks")).includes(h.args[0].split("/").pop()), h.args[0]);
+  }
 });
