@@ -14,5 +14,6 @@
     "sources",
     "fact-check",
     "interview"
-  ]
+  ],
+  "icon": "./.claude-plugin/icon.png"
 }

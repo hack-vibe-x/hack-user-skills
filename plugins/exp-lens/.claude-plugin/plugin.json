@@ -15,5 +15,6 @@
     "glossary",
     "ux",
     "writing"
-  ]
+  ],
+  "icon": "./.claude-plugin/icon.png"
 }

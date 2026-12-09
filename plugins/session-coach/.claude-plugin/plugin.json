@@ -16,5 +16,6 @@
     "progress"
   ],
   "homepage": "https://github.com/hack-vibe-x/hack-user-skills/tree/main/plugins/session-coach",
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "icon": "./.claude-plugin/icon.png"
 }
