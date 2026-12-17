@@ -1,9 +1,9 @@
 // The words on the page. Two jobs:
 //   wording(q)  checks what a program can measure about reading speed and plain words, before the page opens: the glance budget
-//               (references/craft.md, section 7), names from code and abbreviations with no meaning in terms, and the terms themselves.
+//               (references/craft.md, "Words: a glance budget"), words that point instead of naming ("Name it, do not point"), names from code and abbreviations with no meaning in terms, and the terms themselves.
 //   readout(q)  prints what the page shows at a glance and nothing else, for the five-second test (SKILL.md, step 3).
 // A made-up phrase that reads like normal language is beyond a program; the five-second test is for that.
-import { makeT, pickLang } from "./i18n.mjs";
+import { makeT, pickLang, strings } from "./i18n.mjs";
 
 // Character limits per field. Korean, Japanese and Chinese pack more meaning into a character, so their limits are lower.
 export const LIMITS = {
@@ -70,6 +70,24 @@ export function codeWords(text) {
   return [...found];
 }
 
+// Words that point at something instead of naming it: "these two", "the folder above", "what you said". Each language keeps its own
+// patterns in its locale file: check.near is checked on what the screen shows at a glance (one short line has nothing earlier to point
+// back to), check.far everywhere (it points back into a conversation the reader has not seen). Languages without patterns skip it.
+const pointCache = new Map();
+function pointers(lang) {
+  const l = pickLang(lang);
+  if (!pointCache.has(l)) {
+    const S = strings(l);
+    const re = (k) => (S[k] ? new RegExp(S[k], "giu") : null);
+    pointCache.set(l, { near: re("check.near"), far: re("check.far") });
+  }
+  return pointCache.get(l);
+}
+export function pointing(text, re) {
+  if (!re) return [];
+  return [...String(text).matchAll(re)].map((m) => m[1].trim()).filter(Boolean);
+}
+
 function checkTerms(list, at, p, texts) {
   for (const t of list) {
     if (!Array.isArray(t) || t.length !== 2 || !String(t[0] ?? "").trim() || !String(t[1] ?? "").trim()) {
@@ -113,6 +131,12 @@ export function wording(q) {
         if (!terms.some((t) => t.length > 1 && (t === lw || lw.startsWith(t) || t.includes(lw))) && !flagged.has(w)) flagged.set(w, x.at);
       }
     for (const [w, where] of flagged) p.push(`${at} "${w}" (${where}) is written like code or an abbreviation. Say it in everyday words, or add it to terms with a meaning`);
+    const pt = pointers(q.lang);
+    const pointed = new Map();
+    for (const x of seen) for (const w of [...pointing(x.text, pt.near), ...pointing(x.text, pt.far)]) if (!pointed.has(w)) pointed.set(w, x.at);
+    for (const x of rest) for (const w of pointing(x.text, pt.far)) if (!pointed.has(w)) pointed.set(w, x.at);
+    for (const [w, where] of pointed)
+      p.push(`${at} "${w}" (${where}) points at something instead of naming it, and the reader has not seen this conversation. Write the thing's own name: the file, the folder with its path, the screen, the option's label`);
     // Cues that say the same thing do not help anyone choose.
     const cues = ((d.type === "multi" ? d.items : d.options) || []).map((o) => String(o?.if ?? "").trim().toLowerCase()).filter(Boolean);
     if (new Set(cues).size < cues.length) p.push(`${at} two options have the same "if" cue; a cue must say what makes that option the right one`);

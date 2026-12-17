@@ -1,7 +1,7 @@
 {
   "lang": "en",
   "title": "New sign-up screen",
-  "about": "We are building a new sign-up screen. Five choices below, then it gets built.",
+  "about": "We are building a new sign-up screen. Choose the button position, title, button colour, sign-up ways and launch time, then it gets built.",
   "decisions": [
     {
       "id": "button",
@@ -41,8 +41,8 @@
     {
       "id": "headline",
       "type": "pick",
-      "q": "Which line goes at the top?",
-      "why": "Shown to half the visitors each, both got about the same sign-ups.",
+      "q": "Which title goes on the sign-up screen?",
+      "why": "Each title was shown to half the visitors; both got about the same sign-ups.",
       "close": true,
       "options": [
         {
@@ -141,13 +141,13 @@
           "if": "If you want no passwords at all"
         }
       ],
-      "recWhy": "With these two, nearly everyone can sign up.",
+      "recWhy": "With email and Google, nearly everyone can sign up.",
       "conf": "mid"
     },
     {
       "id": "launch",
       "type": "pick",
-      "q": "Put it on the live site now?",
+      "q": "Put the new sign-up screen on the live site now?",
       "door": "one-way",
       "ownAnswer": false,
       "why": "Start the ads today, or check once more first.",

@@ -100,6 +100,18 @@ test("words: code names and abbreviations need terms; terms are few, used and ex
   assert.match(w({ q: "AA BB CC DD?", terms: four }), /4 terms/);
 });
 
+test("words: pointing instead of naming is refused, in the page's language; where the reader is, and positions on a screen, are fine", () => {
+  const w = (lang, d) => wording({ lang, decisions: [{ id: "s", type: "pick", q: "Which?", options: [opt("a"), opt("b")], ...d }] }).join("\n");
+  assert.match(w("en", { q: "Where do these two go?" }), /"these two" \(q\) points at something/);
+  assert.match(w("en", { options: [opt("a", { if: "If the upper folder matters" }), opt("b")] }), /"upper folder"/);
+  assert.match(w("en", { options: [opt("a", { then: "Split it as mentioned." }), opt("b")] }), /"as mentioned" \(options\[0\]\.then\)/);
+  assert.equal(w("en", { q: "Keep it on this computer only?", options: [opt("a", { then: "That file stays." }), opt("b")] }), "");
+  assert.match(w("ko", { q: "\uC704\uCABD \uD3F4\uB354\uC758 \uC548\uB0B4 \uBB38\uC11C\uB3C4 \uC77D\uC744\uAE4C\uC694?" }), /points at something/);
+  assert.match(w("ko", { q: "\uC774 \uB458\uC740 \uC5B4\uB514\uC5D0 \uB458\uAE4C\uC694?" }), /points at something/);
+  assert.match(w("ko", { more: "\uB9D0\uC500\uD558\uC2E0 \uBC29\uC2DD\uC73C\uB85C \uB098\uB220\uC694." }), /points at something/);
+  assert.equal(w("ko", { q: "\uC774 \uD504\uB85C\uC81D\uD2B8\uC5D0\uC11C \uD654\uBA74 \uC704\uCABD\uC5D0 \uB458\uAE4C\uC694?" }), "");
+});
+
 test("words: the readout is what the page shows at a glance, numbered, in the page's language", () => {
   const K = JSON.parse(readFileSync(join(SKILL, "locales", "ko.json"), "utf8"));
   const q = { lang: "ko", title: "Title", decisions: [{ id: "s", type: "pick", q: "What now?", door: "one-way", close: true, why: "Because", recWhy: "Simpler", more: "HIDDEN background", options: [opt("a", { label: "Fast", rec: true, if: "If speed", then: "HIDDEN result" }), opt("b", { label: "Safe", if: "If safety", then: "HIDDEN result" })] }] };

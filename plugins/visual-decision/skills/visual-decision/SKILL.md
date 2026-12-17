@@ -21,7 +21,7 @@ If no page can be opened on this computer (`claude -p`, a remote or SSH session)
 7. **Say when it is close.** `"close": true` when your analysis found the options near-equal.
 8. **A picture only when the difference is seen**, the same kind for every option.
 9. **Glance budget.** Short `q`, two-to-four-word labels, one-line cues; the rest goes under Details (`then`, `cost`, `risk`, `more`). Shared background goes once in `about`. `--check` holds the limits.
-10. **Words for a stranger.** No labels from your notes, no coined phrases, no code names; a word that cannot be replaced goes in `terms`. No human-time estimates.
+10. **Name it, do not point.** Every question is read alone by someone who has not seen this conversation. Write the thing's own name (the file, the folder with an example path, the screen, the option's label), never "this", "those two", "the folder above" or "what you said". No names you made up while working, no code names, one name per thing; a word that cannot be replaced goes in `terms`. No human-time estimates.
 
 Write in the user's language and set `"lang"`.
 
@@ -42,7 +42,7 @@ Write in the user's language and set `"lang"`.
 
    Give only that output to a fresh agent that has not seen this conversation (Agent tool, a new agent; a small model is enough) with this prompt:
 
-   > You are a person who has never seen this project and is not an engineer. Below is what a decision page shows at a glance, numbered. Read each question block (after each `== Q`) once, quickly, as if you had five seconds. For each block say: what is being decided, in your own words; how the options differ; which one you would pick and the line that made you pick it. Then list every phrase that made you stop or guess: words made up for this project, abbreviations, odd verbs, cues that do not separate the options, and lines that contradict each other. Give the line number, the phrase and a plain rewrite. If a block was clear at one reading, say "clear". Do not praise or summarize.
+   > You are a person who has never seen this project and is not an engineer. Below is what a decision page shows at a glance, numbered. Read each question block (after each `== Q`) once, quickly, as if you had five seconds. For each block say: what is being decided, in your own words; how the options differ; which one you would pick and the line that made you pick it. Then, for every name of a thing (a file, a folder, a place, a setting, a group, a step), say what real thing it is; if you cannot tell, or had to guess, list it. Also list every phrase that made you stop: words that point instead of naming ("this", "those two", "the one above", "what you said"), words made up for this project, one thing called by two names, abbreviations, odd verbs, cues that do not separate the options, and lines that contradict each other. Give the line number, the phrase and a plain rewrite. If a block was clear at one reading, say "clear". Do not praise or summarize.
 
    Fix what it lists, run step 2 again, and open the page when every block is clear. `--text-map` says where each number sits in the file (for you, not the reader).
 4. **Open it** in the background (the person may take a while):

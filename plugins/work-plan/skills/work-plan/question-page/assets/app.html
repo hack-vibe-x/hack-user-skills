@@ -275,7 +275,7 @@ function question(d){
   h+= d.type==='multi'?multi(d,a):pick(d,a,n);
   if(d.recWhy) h+=`<p class="recwhy"><b>${esc(T('rec.why'))}</b> · ${rich(d.recWhy,d)}${d.conf?` · ${esc(T('conf.label',{c:T('conf.'+d.conf)}))}`:''}</p>`;
   if(pending!=null){ const o=d.options.find(x=>x.key===pending);
-    h+=`<section class="confirm" aria-live="assertive"><h2>${esc(T('confirm.title'))}: ${esc(o.label)}</h2><p>${rich(o.then||'',d)}</p>${o.risk?`<p class="risk">${esc(T('detail.risk'))} · ${rich(o.risk,d)}</p>`:''}
+    h+=`<section class="confirm" aria-live="assertive"><h2>${esc(T('confirm.title'))}: ${esc(o.label)}</h2>${o.then?`<p><b>${esc(T('detail.then'))}</b> · ${rich(o.then,d)}</p>`:''}${o.risk?`<p class="risk">${esc(T('detail.risk'))} · ${rich(o.risk,d)}</p>`:''}
       <div class="row"><button class="btn danger" data-act="confirm">${esc(T('confirm.go'))} <kbd>Enter</kbd></button><button class="btn" data-act="unpend">${esc(T('confirm.back'))} <kbd>Esc</kbd></button></div></section>`; }
   if(detail&&d.more) h+=`<div class="more">${rich(d.more,d)}</div>`;
   const alt=(id,k,label)=>`<button class="alt" data-act="${id}" aria-expanded="${panel===id}"><kbd>${k}</kbd>${esc(label)}</button>`;

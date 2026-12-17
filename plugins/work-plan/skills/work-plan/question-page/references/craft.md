@@ -80,18 +80,39 @@ The person reads in three moves: the question, the option labels, and the cue of
 - **Everything else goes in the fold.** `then`, `cost`, `risk` and `more` are shown when the person presses "Details"; most people never will.
 - **No human-time estimates.** Do not write effort as days or weeks; Claude does the work. Write what changes and what the person has to check.
 
-## 8. Order the questions
+## 8. Name it, do not point
+
+The reader opens the page cold. They have not seen this conversation, your notes or the other questions, and they may jump to any question from the top bar. You know what "this", "the folder above" and "those two" mean; the reader has to search for it, and when the thing is not on the screen they guess (the curse of knowledge: Camerer, Loewenstein & Weber 1989; Heath & Heath, *Made to Stick*). Readers make sense of a line by tying each word to something they already hold, and a word with nothing to tie to stops the reading (Kintsch & van Dijk 1978). Plain-language guidance says the same: concrete, familiar words, and the same word for the same thing every time (U.S. Federal Plain Language Guidelines).
+
+- **Name the thing, every time.** Write its own name, even if the line before named it: the file (`CLAUDE.md`), the folder with an example path (`~/Projects`), the screen ("the Settings screen"), the button ("Save"), the option's label. Not "this", "that one", "these two", "the former", "the same one".
+- **Do not point back into the conversation.** "What you said", "as mentioned", "the earlier plan", "the decision of November 10": the reader does not have them. Say the content: "Splitting rules by paragraph, as you asked".
+- **No positions from the picture in your head.** "The upper folder", "the outer layer", "the three places" exist in your model of the design, not on the reader's screen. Say what it is: "the folder that holds your projects (`~/Projects`)". Positions on a picture that is shown are fine.
+- **No names you made up while working.** Names you gave to parts of the design ("the drawer", "the chunk", "the app slot", "save to team") are notes, not language. Use the words the person used, or the words they see in the product. A made-up name that must stay goes in `terms`, and uses one of the three.
+- **One name per thing.** Call a thing the same in `q`, labels, cues and Details. "Guide document", "rules" and "`CLAUDE.md`" for one file read as three things.
+- **Both sides of a trade-off named.** A `why` written as "A or B" needs a subject on each side: "Claude reads only what the app shows, or the same files as in the terminal", not "only what is shown vs same as terminal".
+- **An example beats a category.** "`~/Projects/CLAUDE.md`" is read in a glance; "instruction files in parent directories" has to be decoded.
+- **Pointing at where the reader is, is fine:** "this computer", "this project", "this page".
+
+| Points | Names |
+|---|---|
+| Should Claude also read the guide documents in the upper folders? | Should Claude also read `CLAUDE.md` in folders that hold the project, like `~/Projects/CLAUDE.md`? |
+| Where do these two go? | Where do per-member rules and end-of-task checks go? |
+| Same as what you said before | Split at each heading, as you asked on November 10 |
+
+`--check` finds the common pointing words, for languages whose locale file has patterns (`check.near` on the lines seen at a glance, `check.far` everywhere). Made-up names and positions from your model are beyond a program; the five-second test asks the reader what real thing each name refers to.
+
+## 9. Order the questions
 
 - **What others depend on comes first.** A later question may only make sense once an earlier one is settled; do not ask it in the same batch if the answer changes its options.
 - **One-way doors early**, while attention is fresh, and not buried after ten easy ones.
 - **Up to about seven a page.** More than that is fine only when each is quick; otherwise split it into rounds.
 - **A shared context once.** If the questions share a background, write it in `about`; it stays at the top of every screen, so no question has to repeat it.
 
-## 9. The five-second test
+## 10. The five-second test
 
 Before opening the page, run the five-second test (Perfetto and Doncaster, *The UX Five-Second Rules*): show a fresh reader only what the page shows at a glance and ask what they understood. SKILL.md has the prompt. A question passes when a reader who knows nothing can say what is being decided and how the options differ after one reading.
 
-## 10. Learn from the clock
+## 11. Learn from the clock
 
 The page measures how long each question took, from the moment it was shown until it was answered (time with the page hidden is not counted), and reports each time. A question over five seconds is listed as slow. That is feedback on the writing, not on the person (deliberate practice needs feedback on each attempt, Ericsson). Look at what the slow ones have in common before writing the next page:
 
