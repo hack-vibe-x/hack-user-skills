@@ -1,7 +1,7 @@
 {
   "name": "hack-user-skills-visual-decision",
   "description": "Questions Claude would ask in the terminal are asked in a local web page instead, built from decision science so each one is answered in under five seconds: two or three options, one cue per option, the recommendation ready on Enter, an active choice and a second press for what cannot be undone. The page times each answer and tells Claude which questions were slow. A hook sends AskUserQuestion to that page while the plugin is on; answers are kept in .hus-visual-decision/decisions in your project. The page runs on 127.0.0.1 and sends nothing elsewhere. Needs Node.js 18 or later; if it is missing, Claude asks before installing anything.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": {
     "name": "hack-vibe-x"
   },

@@ -219,6 +219,29 @@ function serve(cwd, qfile, extra = []) {
 }
 const exited = (child) => new Promise((r) => (child.exitCode != null ? r(child.exitCode) : child.once("exit", (code) => r(code))));
 
+test("server: a taken port moves on, and only the address in use is printed", async () => {
+  const { createServer } = await import("node:net");
+  const blocker = createServer();
+  await new Promise((r) => blocker.listen(0, "127.0.0.1", r));
+  const taken = blocker.address().port;
+  const qfile = join(tmp(), "q.json");
+  writeFileSync(qfile, JSON.stringify(Q));
+  const child = spawn(process.execPath, [SERVE, qfile, "--no-open", "--port", String(taken)], { cwd: tmp() });
+  let err = "";
+  child.stderr.on("data", (b) => (err += b));
+  try {
+    await new Promise((r) => setTimeout(r, 800));
+    const lines = err.split("\n").filter((l) => l.includes("Decision page:"));
+    assert.equal(lines.length, 1, err);
+    const port = Number(lines[0].match(/127\.0\.0\.1:(\d+)\//)[1]);
+    assert.notEqual(port, taken);
+    assert.equal((await fetch(`http://127.0.0.1:${port}/api/questions`)).status, 200);
+  } finally {
+    child.kill();
+    blocker.close();
+  }
+});
+
 test("server: Cancel on the page ends the wait with exit 3", async () => {
   const cwd = tmp();
   const qfile = join(tmp(), "q.json");

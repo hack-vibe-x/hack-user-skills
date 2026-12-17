@@ -212,6 +212,19 @@ const server = createServer(async (req, res) => {
   send(res, 404, "text/plain", "not found");
 });
 
+// One "listening" handler for the whole run. A callback passed to server.listen() stays attached when that port is taken, so with one
+// per try a busy first port printed (and opened) its own address before the real one: the person got a tab on whatever else held it.
+server.once("listening", () => {
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  const limit = timeoutMin ? `, gives up after ${timeoutMin} minutes` : "";
+  console.error(`[hus-visual-decision] Decision page: ${url} (${questions.decisions.length} questions, waiting for the person to submit${limit})`);
+  if (flag("--no-open")) return;
+  const [cmd, ...pre] = process.platform === "darwin" ? ["open"] : process.platform === "win32" ? ["cmd", "/c", "start", ""] : ["xdg-open"];
+  execFile(cmd, [...pre, url], (err) => {
+    if (err) console.error(`[hus-visual-decision] Could not open a browser (${err.code || err.message}). Give the person this address: ${url}`);
+  });
+});
+// A taken port moves on to the next one, up to `tries` more.
 function listen(port, tries) {
   server.once("error", (e) => {
     if (e.code === "EADDRINUSE" && tries > 0) listen(port + 1, tries - 1);
@@ -220,16 +233,7 @@ function listen(port, tries) {
       process.exit(EXIT.error);
     }
   });
-  server.listen(port, "127.0.0.1", () => {
-    const url = `http://127.0.0.1:${port}/`;
-    const limit = timeoutMin ? `, gives up after ${timeoutMin} minutes` : "";
-    console.error(`[hus-visual-decision] Decision page: ${url} (${questions.decisions.length} questions, waiting for the person to submit${limit})`);
-    if (flag("--no-open")) return;
-    const [cmd, ...pre] = process.platform === "darwin" ? ["open"] : process.platform === "win32" ? ["cmd", "/c", "start", ""] : ["xdg-open"];
-    execFile(cmd, [...pre, url], (err) => {
-      if (err) console.error(`[hus-visual-decision] Could not open a browser (${err.code || err.message}). Give the person this address: ${url}`);
-    });
-  });
+  server.listen(port, "127.0.0.1");
 }
 // setTimeout overflows above about 24 days, so longer limits are capped there.
 if (timeoutMin) setTimeout(() => !submitted && finish("timeout"), Math.min(timeoutMin * 60000, 2 ** 31 - 1));

@@ -30,8 +30,8 @@ A plugin installs only its own folder, so a plugin that uses another one's files
 <!-- bundles:en -->
 | Plugin (version) | Copy inside it | Copy of | Version of the copy | Version of the source |
 |---|---|---|---|---|
-| hack-user-skills-work-plan 0.5.1 | `skills/work-plan/question-page/` | hack-user-skills-visual-decision | 1.1.0 | 1.1.0 |
-| hack-user-skills-exp-lens 0.2.1 | `skills/exp-lens/question-page/` | hack-user-skills-visual-decision | 1.1.0 | 1.1.0 |
+| hack-user-skills-work-plan 0.5.2 | `skills/work-plan/question-page/` | hack-user-skills-visual-decision | 1.1.1 | 1.1.1 |
+| hack-user-skills-exp-lens 0.2.2 | `skills/exp-lens/question-page/` | hack-user-skills-visual-decision | 1.1.1 | 1.1.1 |
 <!-- /bundles:en -->
 
 ## What is in it
@@ -88,8 +88,8 @@ hack-vibe-x가 만든 Claude Code 스킬과 훅입니다. 모든 플러그인이
 <!-- bundles:ko -->
 | 플러그인 (버전) | 안에 든 복사본 | 원본 플러그인 | 복사본 버전 | 원본 버전 |
 |---|---|---|---|---|
-| hack-user-skills-work-plan 0.5.1 | `skills/work-plan/question-page/` | hack-user-skills-visual-decision | 1.1.0 | 1.1.0 |
-| hack-user-skills-exp-lens 0.2.1 | `skills/exp-lens/question-page/` | hack-user-skills-visual-decision | 1.1.0 | 1.1.0 |
+| hack-user-skills-work-plan 0.5.2 | `skills/work-plan/question-page/` | hack-user-skills-visual-decision | 1.1.1 | 1.1.1 |
+| hack-user-skills-exp-lens 0.2.2 | `skills/exp-lens/question-page/` | hack-user-skills-visual-decision | 1.1.1 | 1.1.1 |
 <!-- /bundles:ko -->
 
 ## 들어 있는 것
