@@ -19,13 +19,12 @@ const Q = {
   decisions: [
     {
       id: "scope",
-      plain: "Pick how much of the work the plan covers.",
       type: "pick",
       q: "How much should the plan cover?",
-      dims: ["Can I undo it?"],
+      why: "A full plan now, or a quick start",
       options: [
-        { key: "all", label: "All of it", d: [["yes", "good"]], rec: true },
-        { key: "first", label: "Only the first part", d: [["yes", "good"]] },
+        { key: "all", label: "All of it", if: "If the whole job is clear", rec: true },
+        { key: "first", label: "Only the first part", if: "If the later parts may change" },
       ],
     },
   ],

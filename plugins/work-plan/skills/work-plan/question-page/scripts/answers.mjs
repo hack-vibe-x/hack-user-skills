@@ -1,14 +1,16 @@
 // Turns what the page sends into answers: keeps only answers that match the questions, and says which questions are settled.
 export const REASON_KEYS = ["info", "options", "delegate"];
+// A question answered in more time than this is reported as slow (see "Learn from the clock" in references/craft.md).
+export const SLOW_MS = 5000;
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
-// Hard to undo: marked noDelegate, or undo level "none" (a plain string or { level }).
-export const undoOf = (u) => (!u ? null : typeof u === "string" ? { level: u } : isObj(u) ? u : null);
-export const isHard = (d) => !!d.noDelegate || undoOf(d.undo)?.level === "none";
-const str = (v) => (typeof v === "string" && v ? v : undefined);
+const str = (v) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
+export const isOneWay = (d) => d?.door === "one-way";
+export const listOf = (d) => (d.type === "multi" ? d.items : d.options) || [];
+const keyOf = (d, x) => (d.type === "multi" ? x.id : x.key);
 
-// Keeps only answers that match the questions: known option keys, item ids and stop values.
-// A stale or hand-made state (for example an option key from an earlier version of the question file) is dropped, not trusted.
+// Keeps only answers that match the questions: known option keys and item ids.
+// A stale or hand-made state (for example a key from an earlier version of the question file) is dropped, not trusted.
 export function cleanState(q, S) {
   const out = {};
   if (!isObj(S)) return out;
@@ -16,67 +18,55 @@ export function cleanState(q, S) {
     const a = S[d.id];
     if (!isObj(a)) continue;
     const c = {};
-    // A hard-to-undo decision cannot be handed to Claude; that answer is dropped.
-    if (REASON_KEYS.includes(a.defer) && !(a.defer === "delegate" && isHard(d))) {
+    // A one-way door cannot be left to Claude; that answer is dropped.
+    if (REASON_KEYS.includes(a.defer) && !(a.defer === "delegate" && isOneWay(d))) {
       c.defer = a.defer;
-      if (str(a.why)) c.why = a.why;
-    } else if (d.type === "pick" || d.type === "preview") {
+      if (str(a.why)) c.why = str(a.why);
+    } else if (d.type === "pick") {
       if ((d.options || []).some((o) => o.key === a.choice)) c.choice = a.choice;
-      // A pick question also takes the person's own typed answer, unless it says "ownAnswer": false.
-      else if (d.type === "pick" && d.ownAnswer !== false && str(a.own?.trim?.())) c.own = a.own.trim();
-    } else if (d.type === "multi") {
-      if (Array.isArray(a.choices)) c.choices = (d.items || []).map((i) => i.id).filter((id) => a.choices.includes(id));
-    } else if (d.type === "batch") {
-      if (isObj(a.choices)) {
-        c.choices = {};
-        for (const i of d.items || []) if ((i.options || []).some((o) => o.key === a.choices[i.id])) c.choices[i.id] = a.choices[i.id];
-      }
-    } else if (d.type === "value") {
-      if ((d.stops || []).some((s) => s.v === a.choice)) c.choice = a.choice;
+      else if (d.ownAnswer !== false && str(a.own)) c.own = str(a.own);
+    } else if (d.type === "multi" && Array.isArray(a.choice)) {
+      const ids = (d.items || []).map((i) => i.id).filter((id) => a.choice.includes(id));
+      if (inRange(d, ids.length)) c.choice = ids;
     }
-    if (str(a.note)) c.note = a.note;
-    // What the person said decided it (chips on the review page): short texts only.
-    if (!c.defer && Array.isArray(a.decisive)) {
-      const k = a.decisive.filter((x) => str(x) && x.length <= 80).slice(0, 12);
-      if (k.length) c.decisive = k;
-    }
-    if (Object.keys(c).length) out[d.id] = c;
+    if (!Object.keys(c).length) continue;
+    if (str(a.note)) c.note = str(a.note).slice(0, 2000);
+    if (Number.isFinite(a.ms) && a.ms >= 0) c.ms = Math.min(Math.round(a.ms), 24 * 3600 * 1000);
+    out[d.id] = c;
   }
   return out;
 }
+const inRange = (d, n) => (d.min == null || n >= d.min) && (d.max == null || n <= d.max);
 
-// Whether a cleaned answer settles the question.
-export function isDone(d, a) {
-  if (!a) return false;
-  if (a.defer) return true;
-  if (d.type === "batch") return !!a.choices && (d.items || []).every((i) => a.choices[i.id] != null);
-  if (d.type === "multi") return Array.isArray(a.choices);
-  if (d.type === "pick" && a.own) return true;
-  return a.choice != null;
-}
+export const isDone = (d, a) => !!a && (a.defer != null || a.own != null || a.choice != null);
 
-// The recommended answer of a decision, in the shape its answer takes, or null when there is none.
+// The recommended answer in the shape the answer takes, or null.
 export function recommended(d) {
-  const rec = (list) => (list || []).find((x) => x.rec);
-  if (d.type === "pick" || d.type === "preview") return rec(d.options)?.key ?? null;
-  if (d.type === "value") return rec(d.stops)?.v ?? null;
-  if (d.type === "multi") return (d.items || []).some((i) => i.rec) ? d.items.filter((i) => i.rec).map((i) => i.id) : null;
-  if (d.type === "batch") {
-    const all = (d.items || []).map((i) => [i.id, rec(i.options)?.key]);
-    return all.every(([, k]) => k != null) ? Object.fromEntries(all) : null;
-  }
-  return null;
+  const recs = listOf(d).filter((x) => x.rec);
+  if (!recs.length) return null;
+  return d.type === "multi" ? recs.map((x) => x.id) : recs[0].key;
+}
+export const sameAsRec = (d, choice) => {
+  const r = recommended(d);
+  return r != null && choice != null && JSON.stringify(r) === JSON.stringify(choice);
+};
+
+// The words of an answer value: the labels of the chosen keys.
+export function labelOf(d, v) {
+  const L = listOf(d);
+  const one = (k) => L.find((x) => keyOf(d, x) === k)?.label ?? k;
+  return Array.isArray(v) ? v.map(one).join(", ") : one(v);
 }
 
-// Per question id: the chosen value, or why it was sent back, and any comment.
+// Per question id, what Claude needs: the choice, or why it was sent back, the note and the time.
 export function answersFor(q, state) {
   const S = cleanState(q, state);
   const out = {};
   for (const d of q.decisions) {
     const a = S[d.id] || {};
-    out[d.id] = a.defer
-      ? { choice: null, handBack: a.defer, ...(a.why ? { why: a.why } : {}), ...(a.note ? { note: a.note } : {}) }
-      : { choice: a.choices ?? a.choice ?? null, ...(a.own ? { own: a.own } : {}), ...(a.note ? { note: a.note } : {}), ...(a.decisive ? { decisive: a.decisive } : {}) };
+    out[d.id] = { ...a, choice: a.choice ?? null };
   }
   return out;
 }
+
+export const seconds = (ms) => `${(Math.round(ms / 100) / 10).toFixed(1)} s`;

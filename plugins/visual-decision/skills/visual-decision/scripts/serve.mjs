@@ -5,7 +5,7 @@
 //   node serve.mjs <questions.json> [--check] [--text | --text-map] [--timeout 60] [--grace 60] [--port 4747] [--no-open] [--keep]
 //
 // --check only validates the question file and exits (0 = valid, 2 = needs fixes); no page opens. It checks the words too.
-// --text prints every word the person will see, numbered, and nothing else, then exits. Give it to a reader who has not seen the project (see "Read it cold" in SKILL.md).
+// --text prints what the page shows at a glance, numbered, and nothing else, then exits. Give it to a reader who has not seen the project (the five-second test in SKILL.md).
 // --text-map prints where each of those numbers is in the question file, for fixing what the reader could not follow. Do not give it to the reader.
 // --timeout <minutes> stops waiting after that long (default 60; 0 = no limit).
 // --grace <seconds> is how long the page may stay disconnected (reload, network blip) before it counts as closed (default 60).
@@ -19,7 +19,7 @@ import { createServer } from "node:http";
 import { basename, dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeT, pickLang, strings } from "./i18n.mjs";
-import { answersFor, cleanState, recommended } from "./answers.mjs";
+import { SLOW_MS, answersFor, cleanState, recommended, sameAsRec, seconds } from "./answers.mjs";
 import { writeRecord } from "./record.mjs";
 import { IMAGE_TYPES, check, imageFile, unanswered } from "./validate.mjs";
 import { readout, readoutMap } from "./words.mjs";
@@ -134,23 +134,27 @@ function finish(reason) {
   setTimeout(() => process.exit(EXIT[reason]), 300);
 }
 
-// What Claude reads: one line per question; sent-back ones say what to do next. Always English.
+// What Claude reads: one line per question, with the time it took; sent-back ones say what to do next. Always English.
 function report(answers, record) {
   const L = [`Decisions are done. ${record}`, ""];
+  const slow = [];
   for (const d of questions.decisions) {
     const a = answers[d.id];
-    const note = (a.decisive ? ` · decided by: ${a.decisive.join(", ")}` : "") + (a.note ? ` · additional comments: ${a.note}` : "");
+    const time = a.ms != null ? ` · ${seconds(a.ms)}` : "";
+    if (a.ms != null && a.ms > SLOW_MS) slow.push(`${d.id} ${seconds(a.ms)}`);
+    const tail = time + (a.note ? ` · note: ${a.note}` : "");
     const why = a.why ? ` Why: ${a.why}` : "";
-    if (a.handBack === "delegate") {
+    if (a.defer === "delegate") {
       const rec = recommended(d);
-      const pick = rec ? `Go with the recommended ${JSON.stringify(rec)}.` : "There is no recommended option: choose one yourself.";
-      L.push(`- ${d.id}: sent back (delegate) — ${pick} Tell the user what you chose.${why}${note}`);
-    } else if (a.handBack) L.push(`- ${d.id}: sent back (${a.handBack}) — ${en(`reason.${a.handBack}.desc`)}${why}${note}`);
-    else if (a.own) L.push(`- ${d.id}: own answer (none of the options) — ${JSON.stringify(a.own)}${note}`);
-    else L.push(`- ${d.id}: ${JSON.stringify(a.choice)}${note}`);
+      const pick = rec != null ? `go with the recommended ${JSON.stringify(rec)}.` : "there is no recommended option: choose one yourself.";
+      L.push(`- ${d.id}: left to Claude — ${pick} Tell the user what you chose.${why}${tail}`);
+    } else if (a.defer) L.push(`- ${d.id}: sent back (${a.defer}) — ${en(`reason.${a.defer}.desc`)}${why}${tail}`);
+    else if (a.own) L.push(`- ${d.id}: own answer — ${JSON.stringify(a.own)}${tail}`);
+    else L.push(`- ${d.id}: ${JSON.stringify(a.choice)}${sameAsRec(d, a.choice) ? " (recommended)" : ""}${tail}`);
   }
-  const back = Object.values(answers).filter((a) => a.handBack === "info" || a.handBack === "options").length;
+  const back = Object.values(answers).filter((a) => a.defer === "info" || a.defer === "options").length;
   if (back) L.push("", `${back} question(s) need to be asked again. Write a new question file with only those and open it.`);
+  if (slow.length) L.push("", `Slow (over ${SLOW_MS / 1000} s): ${slow.join(", ")}. See "Learn from the clock" in references/craft.md before the next page.`);
   console.log(L.join("\n"));
 }
 
